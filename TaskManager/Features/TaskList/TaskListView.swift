@@ -5,10 +5,12 @@ struct TaskListView: View {
     @Bindable var store: StoreOf<TaskListFeature>
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
             taskList
                 .navigationTitle("Tasks")
                 .toolbar { toolbarContent }
+        } destination: { store in
+            TaskDetailView(store: store)
         }
         .sheet(
             item: $store.scope(state: \.destination?.addTask, action: \.destination.addTask),
@@ -34,8 +36,10 @@ struct TaskListView: View {
     private var taskList: some View {
         List {
             ForEach(store.tasks) { task in
-                TaskRowView(task: task) {
-                    store.send(.toggleTaskCompletion(id: task.id))
+                NavigationLink(state: TaskDetailFeature.State(task: task)) {
+                    TaskRowView(task: task) {
+                        store.send(.toggleTaskCompletion(id: task.id))
+                    }
                 }
                 .swipeActions(edge: .trailing) {
                     Button {

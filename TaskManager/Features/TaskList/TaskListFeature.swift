@@ -7,6 +7,7 @@ struct TaskListFeature {
     struct State: Equatable {
         var tasks: IdentifiedArrayOf<TaskEntry> = []
         @Presents var destination: Destination.State?
+        var path = StackState<TaskDetailFeature.State>()
     }
 
     enum Action {
@@ -14,6 +15,7 @@ struct TaskListFeature {
         case destination(PresentationAction<Destination.Action>)
         case deleteButtonTapped(id: TaskEntry.ID)
         case toggleTaskCompletion(id: TaskEntry.ID)
+        case path(StackActionOf<TaskDetailFeature>)
     }
 
     @Dependency(\.uuid) var uuid
@@ -50,10 +52,16 @@ struct TaskListFeature {
             case let .toggleTaskCompletion(id: id):
                 state.tasks[id: id]?.isCompleted.toggle()
                 return .none
+
+            case .path:
+                return .none
             }
         }
         .ifLet(\.$destination, action: \.destination) {
             Destination.body
+        }
+        .forEach(\.path, action: \.path) {
+            TaskDetailFeature()
         }
     }
 }
