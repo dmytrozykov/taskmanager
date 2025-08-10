@@ -15,9 +15,6 @@ struct TaskRowView: View {
             Spacer()
         }
         .contentShape(.rect)
-        .onTapGesture {
-            onToggle()
-        }
     }
 }
 

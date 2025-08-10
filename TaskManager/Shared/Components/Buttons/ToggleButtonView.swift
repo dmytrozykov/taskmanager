@@ -9,6 +9,7 @@ struct ToggleButtonView: View {
             Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(isCompleted ? .green : .secondary)
         }
+        .buttonStyle(.plain)
     }
 }
 
