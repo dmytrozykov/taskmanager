@@ -2,11 +2,37 @@ import ComposableArchitecture
 import SwiftUI
 
 struct TaskDetailView: View {
-    let store: StoreOf<TaskDetailFeature>
+    @Bindable var store: StoreOf<TaskDetailFeature>
 
     var body: some View {
-        Form {}
-            .navigationTitle(Text(store.task.title))
+        Form {
+            TextField("Title", text: $store.task.title.sending(\.setTitle))
+                .disabled(!store.isEditing)
+        }
+        .toolbar { toolbarContent }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem {
+            if store.isEditing {
+                saveButton
+            } else {
+                editButton
+            }
+        }
+    }
+
+    private var saveButton: some View {
+        Button("Save") {
+            store.send(.saveButtonTapped)
+        }
+    }
+
+    private var editButton: some View {
+        Button("Edit") {
+            store.send(.editButtonTapped)
+        }
     }
 }
 

@@ -4,14 +4,47 @@ import ComposableArchitecture
 struct TaskDetailFeature {
     @ObservableState
     struct State: Equatable {
-        let task: TaskEntry
+        var task: TaskEntry
+        var isEditing = false
     }
 
-    enum Action {}
+    enum Action {
+        case delegate(Delegate)
+        case editButtonTapped
+        case saveButtonTapped
+        case setTitle(String)
+    }
 
     var body: some ReducerOf<Self> {
-        Reduce { _, action in
-            switch action {}
+        Reduce { state, action in
+            switch action {
+            case .delegate:
+                return .none
+
+            case .editButtonTapped:
+                state.isEditing = true
+                return .none
+
+            case .saveButtonTapped:
+                state.isEditing = false
+                return .run { [task = state.task] send in
+                    await send(.delegate(.saveTask(task)))
+                }
+
+            case let .setTitle(title):
+                guard state.isEditing else {
+                    return .none
+                }
+                state.task.title = title
+                return .none
+            }
         }
+    }
+}
+
+extension TaskDetailFeature.Action {
+    @CasePathable
+    enum Delegate: Equatable {
+        case saveTask(TaskEntry)
     }
 }
